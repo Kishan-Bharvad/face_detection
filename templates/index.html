@@ -32,12 +32,12 @@
               <li class="nav-item active">
                 <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
               </li>
-              <li class="nav-item">
+              <!-- <li class="nav-item">
                 <a class="nav-link" href="#">Employees</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link" href="#">Help</a>
-              </li>
+              </li> -->
               <li class="nav-item">
                 <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
               </li>
@@ -45,43 +45,125 @@
           </div>
         </nav>
       </header>
-      <!-- <div class="text-center">
-        <form action="submitquery" method="POST">
-            {% csrf_token %}
-            <div class="text-center">
-                <div class="row" style="margin: 0rem 10rem;">
-                    <div class="col-md-6" style="margin: 5rem 15rem;">
-                        <h4 style="font-style: normal;font-family: 'Times New Roman', Times, serif;color:white;text-align:center;">Employee ID :</h4>
-                        <input type="text" name="emp_ID">
-                       <br>
-                       <br>
-                        <input class="btn btn-primary" type="submit">
-                        <button type="submit" class="btn btn-primary px-1 py-10">start_vid</button>this is not!!!!!!
-                    </div>
-                </div>
-            </div>
-        </form>
-        {% comment %} {{labelname}} {% endcomment %}
-    </div> -->
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-md-6">
+            <h1>Camera Stream</h1>
+            <video id="camera" autoplay></video>
+            <canvas id="canvas" width="640" height="480" style="display: none;"></canvas>
+            <img id="processed" src="" alt="Processed Frame" style="max-width: 100%;">
+            <!-- <audio id="greetingAudio" controls style="display: none;">
+              <source src="" type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio> -->
 
-      <div class="text-center">
-        <form action="submitquery" method="POST">
-          {% csrf_token %}
-          <div class="text-center">
-            <br>
-            <br>
-            <button type="submit" class="btn btn-outline-success">Start</button>
-            <br>
+
+            <script>
+              const video = document.getElementById('camera');
+              const canvas = document.getElementById('canvas');
+              const processedImage = document.getElementById('processed');
+              const audioElement = document.getElementById('greetingAudio');
+              const context = canvas.getContext('2d');
+
+              async function startCamera() {
+                try {
+                  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                  video.srcObject = stream;
+                  await video.play(); // Ensure video playback has started
+                  return true;
+                } catch (error) {
+                  console.error('Error starting camera:', error);
+                  return false;
+                }
+              }
+
+              // async function main() {
+              //   const cameraStarted = await startCamera();
+              //   if (!cameraStarted) {
+              //     console.error('Failed to start camera.');
+              //     return;
+              //   }
+
+              //   while (true) {
+              //     context.drawImage(video, 0, 0, canvas.width, canvas.height);
+              //     const frameData = canvas.toDataURL('image/jpeg');
+
+              //     try {
+              //       const response = await fetch('/process_frame', {
+              //         method: 'POST',
+              //         headers: {
+              //           'Content-Type': 'application/json',
+              //         },
+              //         body: JSON.stringify({ frame: frameData }),
+              //       });
+
+              //       const data = await response.json();
+              //       if (data.processed_frame) {
+              //         processedImage.src = 'data:image/jpeg;base64,' + data.processed_frame;
+              //       }
+              //     } catch (error) {
+              //       console.error('Error sending frame:', error);
+              //     }
+
+              //     await new Promise(resolve => setTimeout(resolve, 1000 / 60)); // Wait for 1/60th of a second
+              //   }
+              // }
+
+
+              async function main() {
+                const cameraStarted = await startCamera();
+                if (!cameraStarted) {
+                  console.error('Failed to start camera.');
+                  return;
+                }
+
+                while (true) {
+                  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                  const frameData = canvas.toDataURL('image/jpeg');
+
+                  try {
+                    const response = await fetch('/process_frame', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                      },
+                      body: JSON.stringify({ frame: frameData }),
+                    });
+
+                    const data = await response.json();
+                    if (data.name) {
+                      document.getElementById('recognizedName').textContent = data.name;
+                    }
+
+                    if (data.processed_frame) {
+                      processedImage.src = 'data:image/jpeg;base64,' + data.processed_frame;
+                    }
+                  } catch (error) {
+                    console.error('Error sending frame:', error);
+                  }
+
+                  await new Promise(resolve => setTimeout(resolve, 1000 / 60)); // Wait for 1/60th of a second
+                }
+              }
+
+
+              main();
+            </script>
           </div>
-        </form>
-        {% comment %} {{labelname}} {% endcomment %}
+        </div>
       </div>
-
-      <!-- <div class="container-fluid">
+      <div class="text-center">
+        <form action="final" method="POST">
+          {% csrf_token %}
+          <div class="text-center"></div>
+        </form>
+        {% comment %} {{name}} {% endcomment %}
+      </div>
+      <div class="container-fluid">
         <div class="row" style="margin: 0rem 10rem;">
-          <div class="col-md-6" style="margin: 5rem 20rem;">
+          <div class="col-md-6" style="margin: 5rem 15rem;">
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-              <strong>{{ labelname }} {{tdate}} {{ctime}}</strong>
+              <strong id="recognizedName"></strong>
               <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -89,12 +171,11 @@
           </div>
         </div>
       </div>
-    </div> -->
   </section>
 
 
-  <!-- Optional JavaScript -->
-  <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+  <!-- Optional JavaScript
+  jQuery first, then Popper.js, then Bootstrap JS -->
   <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"
     integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n"
     crossorigin="anonymous"></script>

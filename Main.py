@@ -1,4 +1,4 @@
-import cv2
+# import cv2
 import time 
 import os
 import numpy as np
@@ -6,39 +6,57 @@ from query import queryclass
 import pyttsx3
 import pickle
 import face_recognition
+import base64
+import io
+from PIL import Image, ImageDraw
+from django.http import JsonResponse,HttpResponse
 
-def gritting(name=""):
-    a = time.strftime('%H')
-    b = int(a)
-    if 9<=b<12:
-        return pyttsx3.speak('good goodmorning {}'.format(name))
-    elif 12<=b<16:
-        return pyttsx3.speak('good afternoon {}'.format(name))
-    elif 16<=b<19:
-        return pyttsx3.speak('good evening {}'.format(name))
+
+# def gritting(name=""):
+#     a = time.strftime('%H')
+#     b = int(a)
+#     if 9<=b<12:
+#         return pyttsx3.speak('good morning {}'.format(name))
+#     elif 12<=b<16:
+#         return pyttsx3.speak('good afternoon {}'.format(name))
+#     elif 16<=b<19:
+#         return pyttsx3.speak('good evening {}'.format(name))
+#     else:
+        # return pyttsx3.speak('good night {}'.format(name))
+    
+
+
+def greeting(request, name="", Type = ''):
+    if Type =="in":
+        a = time.strftime('%H')
+        b = int(a)
+        if 9 <= b < 12:
+            message = f'Good morning {name}'
+        elif 12 <= b < 16:
+            message = f'Good afternoon {name}'
+        elif 16 <= b < 19:
+            message = f'Good evening {name}'
+        else:
+            message = f'Good night {name}'
     else:
-        return pyttsx3.speak('good night {}'.format(name))
+        message = f'Good by {name}'
+    
+    return HttpResponse(message)
 
-def newFD():
+
+def newFD(frame):
     last_entry_times = {}
     emp_id_count = {}
-    cap = cv2.VideoCapture(0)
+    # cap = cv2.VideoCapture(0)
 
-    file = open('keku42/face_detection/newEncodeFile12.p', 'rb')
+    file = open('C:/Users/Kishan/Desktop/kishan_project/newpro/newEncodeFile12.p', 'rb')
     encodewithID = pickle.load(file)
     file.close()
     encodelistknown, empID = encodewithID
 
     while True:
-        ret, frame = cap.read()
-        cv2.imshow('output', frame)
-
-        if cv2.waitKey(1) & 0xFF == ord('h'):
-            break
-
-        img = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        cfaceframe = face_recognition.face_locations(img)
-        encodecframe = face_recognition.face_encodings(img, cfaceframe)
+        cfaceframe = face_recognition.face_locations(frame)
+        encodecframe = face_recognition.face_encodings(frame, cfaceframe)
 
         for encodeface, faceloc in zip(encodecframe, cfaceframe):
             matches = face_recognition.compare_faces(encodelistknown, encodeface)
@@ -70,20 +88,22 @@ def newFD():
                         a = queryclass()
                         Type = 'out'
                         b = a.insert_emp_attandace(emp_id, tdate, ctime, Type)
-                        # c = gritting(name)
-                        # print(c)
+                        c = greeting(name,Type)
+                        print(c)
                         print(pyttsx3.speak('good bye {}'.format(name)))
                     else:
                         a = queryclass()
                         Type = 'in'
                         b = a.insert_emp_attandace(emp_id, tdate, ctime, Type)
-                        c = gritting(name)
-                        print(c)  
+                        c = greeting(name,Type)
+                        return c 
                         # print(pyttsx3.speak('good morning {} '.format(name)))
                     
                     # print("Last Entry Time: ", last_entry_time)
                     # print("Last Entry Times: ", last_entry_times)
                     # print("Emp ID Count: ", emp_id_count)
 
-    cap.release()
-    cv2.destroyAllWindows()
+    # cap.release()
+    # cv2.destroyAllWindows()
+
+
