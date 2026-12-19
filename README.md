@@ -85,7 +85,7 @@ Current database connection:
 host = 'localhost'
 port = '3306'
 user = 'root'
-password = 'Kishan@123'
+password = '<set DB_PASSWORD in .env>'
 database = 'employee1'
 ```
 

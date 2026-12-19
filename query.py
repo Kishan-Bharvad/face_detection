@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parent / ".env")
 from myapp.models import attendance_table,employee
 import mysql.connector as connector
 
@@ -7,7 +11,7 @@ class queryclass:
         # self.con = connector.connect(host = 'localhost',
         #                             port = '3306',
         #                             user = 'root',
-        #                             password = 'Kishan@123',
+        #                             password = '<set DB_PASSWORD in .env>',
         #                             database = 'employee')
         
 
@@ -15,7 +19,7 @@ class queryclass:
         con = connector.connect(host = 'localhost',
                                     port = '3306',
                                     user = 'root',
-                                    password = 'Kishan@123',
+                                    password = os.environ["DB_PASSWORD"],
                                     database = 'employee1')
         # a = "select id from employee name= '{}'".format(emp_id)
         # print()
